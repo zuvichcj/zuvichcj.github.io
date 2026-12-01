@@ -803,10 +803,25 @@ html.sheet-open { overflow: hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
-  scrollbar-width: none;
   outline: none;
 }
-.pf-gallery::-webkit-scrollbar { display: none; }
+/* A slim, always-visible scrollbar so it's clear the gallery scrolls.
+   Chrome/Safari/Edge use the ::-webkit-scrollbar styles below, which stay
+   on screen (unlike macOS overlay bars, which hide until you scroll).
+   Firefox doesn't support those, so it gets the standard thin bar. */
+.pf-gallery::-webkit-scrollbar { width: 6px; }
+.pf-gallery::-webkit-scrollbar-track { background: transparent; margin: 24px 0; }
+.pf-gallery::-webkit-scrollbar-thumb {
+  background: var(--grey-300);
+  border-radius: 3px;
+}
+.pf-gallery::-webkit-scrollbar-thumb:hover { background: var(--grey-700); }
+@supports not selector(::-webkit-scrollbar) {
+  .pf-gallery {
+    scrollbar-width: thin;
+    scrollbar-color: var(--grey-300) transparent;
+  }
+}
 /* keyboard focus on the gallery shows on the counter chip */
 .pf-main:has(.pf-gallery:focus-visible) .pf-count { box-shadow: 0 0 0 1.5px var(--accent); }
 .pf-slide {

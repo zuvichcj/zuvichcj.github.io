@@ -805,22 +805,31 @@ html.sheet-open { overflow: hidden; }
   scroll-snap-type: y mandatory;
   outline: none;
 }
-/* A slim, always-visible scrollbar so it's clear the gallery scrolls.
-   Chrome/Safari/Edge use the ::-webkit-scrollbar styles below, which stay
-   on screen (unlike macOS overlay bars, which hide until you scroll).
-   Firefox doesn't support those, so it gets the standard thin bar. */
+/* A slim scrollbar that fades in while the gallery scrolls (or while the
+   pointer is over it) and fades out when it's idle. portfolio.js toggles
+   .is-scrolling. The thumb is painted with an inset shadow in currentColor,
+   so fading the gallery's `color` fades the thumb (scrollbar pseudo-elements
+   can't be transitioned directly). Firefox gets the standard thin bar. */
+.pf-gallery {
+  color: transparent;
+  transition: color 400ms ease;
+}
+.pf-gallery.is-scrolling { color: var(--grey-300); transition-duration: 150ms; }
+.pf-gallery.is-scrolling.is-near-bar { color: var(--grey-700); }
+.pf-slide { color: var(--grey-900); }
 .pf-gallery::-webkit-scrollbar { width: 6px; }
 .pf-gallery::-webkit-scrollbar-track { background: transparent; margin: 24px 0; }
 .pf-gallery::-webkit-scrollbar-thumb {
-  background: var(--grey-300);
   border-radius: 3px;
+  box-shadow: inset 0 0 0 6px;
 }
-.pf-gallery::-webkit-scrollbar-thumb:hover { background: var(--grey-700); }
 @supports not selector(::-webkit-scrollbar) {
   .pf-gallery {
     scrollbar-width: thin;
-    scrollbar-color: var(--grey-300) transparent;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 400ms ease;
   }
+  .pf-gallery.is-scrolling { scrollbar-color: var(--grey-300) transparent; }
 }
 /* keyboard focus on the gallery shows on the counter chip */
 .pf-main:has(.pf-gallery:focus-visible) .pf-count { box-shadow: 0 0 0 1.5px var(--accent); }

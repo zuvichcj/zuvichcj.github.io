@@ -35,6 +35,30 @@ function nearest() {
 let raf;
 const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setCurrent(nearest())); };
 gallery.addEventListener('scroll', onScroll, { passive: true });
+
+// Scrollbar: shown while the gallery scrolls, hidden ~1s after it goes idle.
+// It also stays up while the pointer is over the bar, so it can be dragged.
+const HIDE_AFTER = 1000;
+const BAR_ZONE = 16; // px from the gallery's right edge that count as "on the bar"
+let hideTimer, nearBar = false;
+function showBar() {
+  gallery.classList.add('is-scrolling');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { if (!nearBar) gallery.classList.remove('is-scrolling'); }, HIDE_AFTER);
+}
+gallery.addEventListener('scroll', showBar, { passive: true });
+gallery.addEventListener('pointermove', (e) => {
+  const near = gallery.getBoundingClientRect().right - e.clientX <= BAR_ZONE;
+  if (near === nearBar) return;
+  nearBar = near;
+  gallery.classList.toggle('is-near-bar', near);
+  if (near) { gallery.classList.add('is-scrolling'); clearTimeout(hideTimer); } else showBar();
+});
+gallery.addEventListener('pointerleave', () => {
+  nearBar = false;
+  gallery.classList.remove('is-near-bar');
+  showBar();
+});
 // on phones the whole sheet scrolls instead of the gallery
 sheet.querySelector('.pf').addEventListener('scroll', onScroll, { passive: true });
 
